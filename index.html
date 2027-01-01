@@ -4,7 +4,7 @@
 	
 	<script type="text/javascript" async="" src="./js/ga.js"></script><script type="text/javascript" src="./js/jquery.min.js"></script>	
 	
-	<link rel="stylesheet" href="./css/reset.css" type="text/css" media="screen">
+	<link rel="stylesheet" href="./css/reset.css?v=2" type="text/css" media="screen">
 	<link rel="stylesheet" href="./css/style.css" type="text/css" media="screen">
 	
 
@@ -50,6 +50,56 @@
 			<input type="text" name="txt_custom" id="txt_custom" class="textbox" value="#000000" title="Enter a custom color" style="display: none;">			
 			<!-- clear_left -->
 			<div class="clear_left"></div>
+			<label for="ddl_size" id="lbl_size" class="label">Font size:</label>
+			<select name="ddl_size" id="ddl_size" class="selectbox" title="Select the text size">
+				<option value="">Default</option>
+				<option value="10px">10px</option>
+				<option value="12px">12px</option>
+				<option value="14px">14px</option>
+				<option value="16px">16px</option>
+				<option value="18px">18px</option>
+				<option value="20px">20px</option>
+				<option value="24px">24px</option>
+				<option value="28px">28px</option>
+				<option value="32px">32px</option>
+				<option value="36px">36px</option>
+				<option value="48px">48px</option>
+			</select>
+			<!-- clear_left -->
+			<div class="clear_left"></div>
+			<label for="ddl_font" id="lbl_font" class="label">Font family:</label>
+			<select name="ddl_font" id="ddl_font" class="selectbox" title="Select the text font">
+				<option value="">Default</option>
+				<option value="Arial">Arial</option>
+				<option value="'Times New Roman'">Times New Roman</option>
+				<option value="Georgia">Georgia</option>
+				<option value="Verdana">Verdana</option>
+				<option value="Tahoma">Tahoma</option>
+				<option value="'Trebuchet MS'">Trebuchet MS</option>
+				<option value="'Courier New'">Courier New</option>
+				<option value="Impact">Impact</option>
+				<option value="'Comic Sans MS'">Comic Sans MS</option>
+				<option value="sans-serif">Sans-serif</option>
+				<option value="serif">Serif</option>
+				<option value="monospace">Monospace</option>
+			</select>
+			<!-- clear_left -->
+			<div class="clear_left"></div>
+			<label for="ddl_spacing" id="lbl_spacing" class="label">Letter spacing:</label>
+			<select name="ddl_spacing" id="ddl_spacing" class="selectbox" title="Select the spacing between letters">
+				<option value="">Default</option>
+				<option value="0.5px">0.5px</option>
+				<option value="1px">1px</option>
+				<option value="1.5px">1.5px</option>
+				<option value="2px">2px</option>
+				<option value="3px">3px</option>
+				<option value="4px">4px</option>
+				<option value="5px">5px</option>
+				<option value="6px">6px</option>
+				<option value="8px">8px</option>
+			</select>
+			<!-- clear_left -->
+			<div class="clear_left"></div>
 			<label for="txt_glow" id="lbl_glow" class="label">Glow Color:</label>
 
 			<input type="text" name="txt_glow" id="txt_glow" class="textbox" value="Leave empty for no glow" title="Specify a glow color should you want a fancy effect" style="color: black;">
@@ -79,18 +129,19 @@
 			</div>
 			<!-- option -->
 			<div class="option">
-				<input type="checkbox" name="chk_blink" id="chk_blink" class="checkbox" title="Make your text blink, does not work on some versions of FireFox">Blink
+				<input type="checkbox" name="chk_blink" id="chk_blink" class="checkbox" title="Make your text blink with a CSS animation">Blink
 			</div>
 			<!-- clear_left -->
 			<div class="clear_left"></div>
 
-			<input type="button" value="Generate" id="btn_generate" name="btn_generate" class="button" title="Generate your usertitle">
+			<input type="button" value="Reset" id="btn_reset" name="btn_reset" class="button" title="Put all fields back to their default values">
 			<!-- clear_left -->
 			<div class="clear_left"></div>
 			<label for="txt_output" id="lbl_output" class="label">Output:</label>
 			<!-- clear_left -->
 			<div class="clear_left"></div>
 			<input type="text" name="txt_output" id="txt_output" class="textbox" value="&lt;span style=&quot;color:red;&quot;&gt;User title&lt;/span&gt;">
+			<input type="button" value="Copy" id="btn_copy" name="btn_copy" class="button" title="Copy the output HTML to the clipboard">
 			<!-- clear_left -->
 
 			<div class="clear_left"></div>
@@ -135,13 +186,22 @@
 				$('#chk_striked').removeAttr('disabled');
 			}
 		});
-		$('#txt_message').change(function() {
+		$('#txt_message').on('input', function() {
 			rebuild();
 		});
-		$('#txt_glow').change(function() {
+		$('#txt_glow').on('input', function() {
 			rebuild();
 		});
-		$('#txt_custom').change(function() {
+		$('#txt_custom').on('input', function() {
+			rebuild();
+		});
+		$('#ddl_size').change(function() {
+			rebuild();
+		});
+		$('#ddl_font').change(function() {
+			rebuild();
+		});
+		$('#ddl_spacing').change(function() {
 			rebuild();
 		});
 		$('#txt_glow').focus(function() {
@@ -149,6 +209,7 @@
 				$('#txt_glow').val('');
 				$('#txt_glow').css('color', 'black');
 				glowReset = true;
+				rebuild();
 			}
 		});
 		$('#txt_message').focus(function() {
@@ -156,63 +217,206 @@
 				$('#txt_message').val('');
 				$('#txt_message').css('color', 'black');
 				titleReset = true;
+				rebuild();
 			}
 		});
 		$('#txt_output').click(function() {
 			$('#txt_output').focus();
 			$('#txt_output').select();
 		});
-		$('#btn_generate').click(function() {
+		$('#btn_reset').click(function() {
+			$('#txt_message').val('User title').css('color', 'black');
+			titleReset = false;
+			$('#ddl_color').val('#FF0000');
+			$('#lbl_custom').hide();
+			$('#txt_custom').val('#000000').hide();
+			$('#ddl_size').val('');
+			$('#ddl_font').val('');
+			$('#ddl_spacing').val('');
+			$('#ddl_color, #ddl_size, #ddl_font, #ddl_spacing').trigger('change');
+			$('#txt_glow').val('Leave empty for no glow').css('color', 'black');
+			glowReset = false;
+			$('#chk_bold').prop('checked', true);
+			$('#chk_italic, #chk_underlined, #chk_striked, #chk_marquee, #chk_blink').prop('checked', false);
+			$('#chk_underlined, #chk_striked').prop('disabled', false);
 			rebuild();
 		});
+		$('#btn_copy').click(function() {
+			var $out = $('#txt_output');
+			var showCopied = function() {
+				$('#btn_copy').val('Copied');
+				setTimeout(function() {
+					$('#btn_copy').val('Copy');
+				}, 1500);
+			};
+			var copyFallback = function() {
+				$out.focus();
+				$out.select();
+				try {
+					if (document.execCommand('copy')) {
+						showCopied();
+					}
+				} catch (e) {
+				}
+			};
+			if (navigator.clipboard && window.isSecureContext) {
+				navigator.clipboard.writeText($out.val()).then(showCopied, copyFallback);
+			} else {
+				copyFallback();
+			}
+		});
+		function escapeHtml(value) {
+			return String(value)
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;');
+		}
+		function isValidColor(value) {
+			var probe = document.createElement('span').style;
+			probe.color = '';
+			probe.color = value;
+			return probe.color !== '';
+		}
+		// The preview panel blocks native select lists, so build a simple
+		// HTML dropdown for each select and keep the select as the value store.
+		function initDropdowns() {
+			var ids = ['ddl_color', 'ddl_size', 'ddl_font', 'ddl_spacing'];
+			var closeAll = function() {
+				$('.ut-dropdown-list').hide();
+				$('.ut-dropdown-btn').attr('aria-expanded', 'false');
+			};
+			$.each(ids, function(i, id) {
+				var $select = $('#' + id);
+				var $wrap = $('<div class="ut-dropdown">');
+				var $btn = $('<button type="button" class="ut-dropdown-btn">')
+					.attr('aria-haspopup', 'listbox')
+					.attr('aria-expanded', 'false');
+				var $list = $('<div class="ut-dropdown-list" role="listbox">').hide();
+				$select.find('option').each(function() {
+					$('<button type="button" class="ut-dropdown-item" role="option">')
+						.attr('data-value', $(this).val())
+						.text($(this).text())
+						.appendTo($list);
+				});
+				$wrap.append($btn).append($list);
+				$select.after($wrap).hide();
+				var setLabel = function() {
+					$btn.text($select.find('option:selected').text());
+					$list.find('.ut-dropdown-item').each(function() {
+						$(this).toggleClass('is-selected', $(this).attr('data-value') === $select.val());
+					});
+				};
+				setLabel();
+				$select.on('change', setLabel);
+				$btn.on('click', function(e) {
+					e.stopPropagation();
+					var wasOpen = $list.is(':visible');
+					closeAll();
+					if (!wasOpen) {
+						$list.show();
+						$btn.attr('aria-expanded', 'true');
+					}
+				});
+				$list.on('click', '.ut-dropdown-item', function(e) {
+					e.stopPropagation();
+					$select.val($(this).attr('data-value')).trigger('change');
+					closeAll();
+					$btn.trigger('focus');
+				});
+				$('label[for="' + id + '"]').on('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					$btn.trigger('click');
+				});
+			});
+			$(document).on('click', closeAll);
+			$(document).on('keydown', function(e) {
+				if (e.key === 'Escape') {
+					closeAll();
+				}
+			});
+		}
 		function rebuild() {
-			var output = '<span style="';
+			var text = $('#txt_message').val();
+			var styleParts = [];
+			var previewStyle = {};
 			var color = $('#ddl_color').val();
 			if (color == 'custom') {
 				color = $('#txt_custom').val();
 			}
-			if (color != '' && color != 'default') {
-				output += 'color:' + color + ';';
+			if (color != '' && color != 'default' && isValidColor(color)) {
+				styleParts.push('color:' + color + ';');
+				previewStyle.color = color;
+			}
+			var fontSize = $('#ddl_size').val();
+			if (fontSize != '') {
+				styleParts.push('font-size:' + fontSize + ';');
+				previewStyle.fontSize = fontSize;
+			}
+			var fontFamily = $('#ddl_font').val();
+			if (fontFamily != '') {
+				styleParts.push('font-family:' + fontFamily + ';');
+				previewStyle.fontFamily = fontFamily;
+			}
+			var letterSpacing = $('#ddl_spacing').val();
+			if (letterSpacing != '') {
+				styleParts.push('letter-spacing:' + letterSpacing + ';');
+				previewStyle.letterSpacing = letterSpacing;
 			}
 			var bold = $('#chk_bold').is(':checked');
 			if (bold) {
-				output += 'font-weight:bold;';
+				styleParts.push('font-weight:bold;');
+				previewStyle.fontWeight = 'bold';
 			}
 			var italic = $('#chk_italic').is(':checked');
 			if (italic) {
-				output += 'font-style:italic;';
+				styleParts.push('font-style:italic;');
+				previewStyle.fontStyle = 'italic';
 			}
 			var underlined = $('#chk_underlined').is(':checked');
 			var striked = $('#chk_striked').is(':checked');
 			if (underlined) {
-				output += 'text-decoration:underline;';
+				styleParts.push('text-decoration:underline;');
+				previewStyle.textDecoration = 'underline';
 			} else if (striked) {
-				output += 'text-decoration:line-through;';
+				styleParts.push('text-decoration:line-through;');
+				previewStyle.textDecoration = 'line-through';
 			}
 			var glowColor = $('#txt_glow').val();
-			if (glowColor != '' && glowColor != 'Leave empty for no glow') {
-				output += 'text-shadow: 0px 0px 3px ' + glowColor + ';';
+			if (glowColor != '' && glowColor != 'Leave empty for no glow' && isValidColor(glowColor)) {
+				styleParts.push('text-shadow: 0px 0px 3px ' + glowColor + ';');
+				previewStyle.textShadow = '0px 0px 3px ' + glowColor;
 			}
-			output += '">';			
 			var marquee = $('#chk_marquee').is(':checked');
-			if (marquee) {
-				output += "<marquee>";
-			}
 			var blink = $('#chk_blink').is(':checked');
-			if (blink) {
-				output += "<blink>";
-			}
-			output += $('#txt_message').val();
-			if (blink) {
-				output += "</blink>";
-			}
+			var animations = [];
+			var keyframes = '';
 			if (marquee) {
-				output += "</marquee>";
+				styleParts.push('display:inline-block;');
+				previewStyle.display = 'inline-block';
+				animations.push('ut-marquee 6s linear infinite');
+				keyframes += '@keyframes ut-marquee{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}';
 			}
-			output += "</span>";
+			if (blink) {
+				animations.push('ut-blink 1s steps(1) infinite');
+				keyframes += '@keyframes ut-blink{0%,49%{opacity:1}50%,100%{opacity:0}}';
+			}
+			if (animations.length) {
+				styleParts.push('animation:' + animations.join(',') + ';');
+				previewStyle.animation = animations.join(',');
+			}
+			// Build the copyable HTML code. Escape the title text and style values.
+			var styleAttr = styleParts.join('').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+			// Add the keyframes that the selected animations need. They are fixed
+			// text from this file, so no user input is placed inside the style tag.
+			var styleBlock = keyframes != '' ? '<style>' + keyframes + '</style>' : '';
+			var output = styleBlock + '<span style="' + styleAttr + '">' + escapeHtml(text) + '</span>';
 			$('#txt_output').val(output);
-			$('#output_area').html(output);
+			// Build the preview with DOM calls. Do not use .html() with user text.
+			var $preview = $('<span>').css(previewStyle).text(text);
+			$('#output_area').empty().append($preview);
 		}
+		initDropdowns();
 	</script>
 	
 </body></html>
