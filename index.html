@@ -308,13 +308,43 @@
 				};
 				setLabel();
 				$select.on('change', setLabel);
+				var openList = function() {
+					closeAll();
+					$list.show();
+					$btn.attr('aria-expanded', 'true');
+				};
+				var focusItem = function($item) {
+					if ($item.length) {
+						$item.trigger('focus');
+					}
+				};
+				var focusSelected = function(last) {
+					var $items = $list.find('.ut-dropdown-item');
+					var $sel = $items.filter('.is-selected');
+					if ($sel.length) {
+						focusItem($sel);
+					} else {
+						focusItem(last ? $items.last() : $items.first());
+					}
+				};
 				$btn.on('click', function(e) {
 					e.stopPropagation();
 					var wasOpen = $list.is(':visible');
 					closeAll();
 					if (!wasOpen) {
-						$list.show();
-						$btn.attr('aria-expanded', 'true');
+						openList();
+						focusSelected(false);
+					}
+				});
+				// Arrow keys open the list. Enter and Space open the list by the
+				// normal button click. Escape closes it.
+				$btn.on('keydown', function(e) {
+					if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+						e.preventDefault();
+						openList();
+						focusSelected(e.key === 'ArrowUp');
+					} else if (e.key === 'Escape') {
+						closeAll();
 					}
 				});
 				$list.on('click', '.ut-dropdown-item', function(e) {
@@ -322,6 +352,33 @@
 					$select.val($(this).attr('data-value')).trigger('change');
 					closeAll();
 					$btn.trigger('focus');
+				});
+				// Arrow keys move through the options. Enter and Space pick the
+				// focused option by the normal button click. Escape closes the
+				// list and puts focus back on the button.
+				$list.on('keydown', '.ut-dropdown-item', function(e) {
+					var $items = $list.find('.ut-dropdown-item');
+					var index = $items.index(this);
+					if (e.key === 'ArrowDown') {
+						e.preventDefault();
+						focusItem($items.eq((index + 1) % $items.length));
+					} else if (e.key === 'ArrowUp') {
+						e.preventDefault();
+						focusItem($items.eq((index - 1 + $items.length) % $items.length));
+					} else if (e.key === 'Home') {
+						e.preventDefault();
+						focusItem($items.first());
+					} else if (e.key === 'End') {
+						e.preventDefault();
+						focusItem($items.last());
+					} else if (e.key === 'Escape') {
+						e.preventDefault();
+						e.stopPropagation();
+						closeAll();
+						$btn.trigger('focus');
+					} else if (e.key === 'Tab') {
+						closeAll();
+					}
 				});
 				$('label[for="' + id + '"]').on('click', function(e) {
 					e.preventDefault();
@@ -410,10 +467,19 @@
 			// Add the keyframes that the selected animations need. They are fixed
 			// text from this file, so no user input is placed inside the style tag.
 			var styleBlock = keyframes != '' ? '<style>' + keyframes + '</style>' : '';
-			var output = styleBlock + '<span style="' + styleAttr + '">' + escapeHtml(text) + '</span>';
-			$('#txt_output').val(output);
+			var output = '<span style="' + styleAttr + '">' + escapeHtml(text) + '</span>';
+			// Keep the scrolling text inside its own box. Wrap it in a block that
+			// clips the overflow, so it does not cover the rest of the page.
+			var marqueeWrap = 'display:block;overflow:hidden;white-space:nowrap;';
+			if (marquee) {
+				output = '<span style="' + marqueeWrap + '">' + output + '</span>';
+			}
+			$('#txt_output').val(styleBlock + output);
 			// Build the preview with DOM calls. Do not use .html() with user text.
 			var $preview = $('<span>').css(previewStyle).text(text);
+			if (marquee) {
+				$preview = $('<span>').css({display: 'block', overflow: 'hidden', whiteSpace: 'nowrap'}).append($preview);
+			}
 			$('#output_area').empty().append($preview);
 		}
 		initDropdowns();
