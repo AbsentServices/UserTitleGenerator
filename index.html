@@ -467,10 +467,19 @@
 			// Add the keyframes that the selected animations need. They are fixed
 			// text from this file, so no user input is placed inside the style tag.
 			var styleBlock = keyframes != '' ? '<style>' + keyframes + '</style>' : '';
-			var output = styleBlock + '<span style="' + styleAttr + '">' + escapeHtml(text) + '</span>';
-			$('#txt_output').val(output);
+			var output = '<span style="' + styleAttr + '">' + escapeHtml(text) + '</span>';
+			// Keep the scrolling text inside its own box. Wrap it in a block that
+			// clips the overflow, so it does not cover the rest of the page.
+			var marqueeWrap = 'display:block;overflow:hidden;white-space:nowrap;';
+			if (marquee) {
+				output = '<span style="' + marqueeWrap + '">' + output + '</span>';
+			}
+			$('#txt_output').val(styleBlock + output);
 			// Build the preview with DOM calls. Do not use .html() with user text.
 			var $preview = $('<span>').css(previewStyle).text(text);
+			if (marquee) {
+				$preview = $('<span>').css({display: 'block', overflow: 'hidden', whiteSpace: 'nowrap'}).append($preview);
+			}
 			$('#output_area').empty().append($preview);
 		}
 		initDropdowns();
